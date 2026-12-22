@@ -103,11 +103,11 @@ async function dec(t){if(t.startsWith('p:'))return JSON.parse(t.slice(2));
   const st=new Blob([unb64(t.slice(2))]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
 async function loadAll(){
   LB=await kv.get('lb');
-  const ks=(await kv.keys()).filter(k=>/^v\.[^.]+\.\d+$/.test(k));KEYN=ks.length;
-  const by={};ks.forEach(k=>{const p=k.split('.');(by[p[1]]=by[p[1]]||[]).push(+p[2])});
+  const ks=(await kv.keys()).filter(k=>/^v_[A-Za-z0-9-]+_\d+$/.test(k));KEYN=ks.length;
+  const by={};ks.forEach(k=>{const p=k.split('_');(by[p[1]]=by[p[1]]||[]).push(+p[2])});
   IDX=Object.keys(by).map(id=>[id,Math.max(...by[id])+1]);
   const got={};for(let i=0;i<ks.length;i+=40)Object.assign(got,await kv.many(ks.slice(i,i+40)));
-  const out=[];for(const [id,n] of IDX){let t='';for(let i=0;i<n;i++)t+=got['v.'+id+'.'+i]||'';try{out.push(await dec(t))}catch(e){}}
+  const out=[];for(const [id,n] of IDX){let t='';for(let i=0;i<n;i++)t+=got['v_'+id+'_'+i]||'';try{out.push(await dec(t))}catch(e){}}
   return out}
 let KEYN=0;
 const timers={};
@@ -117,12 +117,12 @@ let chain=Promise.resolve();
 function saveVisit(v){chain=chain.then(async()=>{try{
   const s=await enc(v),parts=[];for(let i=0;i<s.length;i+=3800)parts.push(s.slice(i,i+3800));
   const ex=IDX.find(x=>x[0]===v.id),old=ex?ex[1]:0;
-  for(let i=0;i<parts.length;i++)await kv.set('v.'+v.id+'.'+i,parts[i]);
-  if(old>parts.length){const d=[];for(let i=parts.length;i<old;i++)d.push('v.'+v.id+'.'+i);await kv.del(d)}
+  for(let i=0;i<parts.length;i++)await kv.set('v_'+v.id+'_'+i,parts[i]);
+  if(old>parts.length){const d=[];for(let i=parts.length;i<old;i++)d.push('v_'+v.id+'_'+i);await kv.del(d)}
   if(ex){KEYN+=parts.length-ex[1];ex[1]=parts.length}else{IDX.push([v.id,parts.length]);KEYN+=parts.length}
   setStat('Сақланди · жой '+Math.round(KEYN/10.24)+'%')}catch(e){setStat('Сақланмади')}})}
 async function removeVisit(id){V=V.filter(x=>x.id!==id);chain=chain.then(async()=>{
-  const ex=IDX.find(x=>x[0]===id);if(!ex)return;const d=[];for(let i=0;i<ex[1];i++)d.push('v.'+id+'.'+i);
+  const ex=IDX.find(x=>x[0]===id);if(!ex)return;const d=[];for(let i=0;i<ex[1];i++)d.push('v_'+id+'_'+i);
   await kv.del(d);KEYN-=ex[1];IDX=IDX.filter(x=>x[0]!==id)})}
 
 /* ---------- helpers ---------- */
@@ -268,7 +268,7 @@ function render(){
   if(!REF){app.innerHTML='<p class="empty">Юкланмоқда…</p>';return}
   if(!cur){
     const L=V.filter(p=>!q||(p.fio||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.kor||'').localeCompare(a.kor||'')||(b.sn||0)-(a.sn||0));
-    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v2</span></header>
+    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v3</span></header>
       ${bkBanner()}<label class="l" for="q">Беморни топиш</label><input id="q" placeholder="Ф.И.Ш." value="${esc(q)}">
       <div id="lst">${L.map(p=>`<div class="card" data-id="${p.id}"><span class="badge">${p.raq}</span><div class="t"><b>${esc(p.fio)||'Исмсиз бемор'}</b><small>${fmt(p.kor)}${p.dx?' · '+esc(p.dx.slice(0,56)):''}</small></div></div>`).join('')||'<p class="empty">Ҳали кўрик йўқ. «Янги кўрик» ни босинг.</p>'}</div>`;
     bar.innerHTML='<button id="bk1">Нусха олиш</button><button id="rs">Тиклаш</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';

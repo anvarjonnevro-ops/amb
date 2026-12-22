@@ -79,7 +79,7 @@ const TABS=[['ko','Кўрик'],['re','Текширув'],['na','Натижал�
 /* ---------- storage: Telegram CloudStorage (syncs phone/PC), else this browser ---------- */
 const TG=window.Telegram&&window.Telegram.WebApp;
 const CS=TG&&TG.initData&&TG.CloudStorage?TG.CloudStorage:null;
-const ALLOWED=[]; // Телеграм ID рўйхати. Бўш бўлса — чекловсиз. Масалан: [123456789]
+const ALLOWED=[758187133]; // Телеграм ID рўйхати. Бўш бўлса — чекловсиз. Масалан: [123456789]
 const kv=CS?{
   get:k=>new Promise(r=>CS.getItem(k,(e,v)=>r(e?'':v))),
   many:ks=>new Promise(r=>CS.getItems(ks,(e,m)=>r(e?{}:m))),

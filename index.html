@@ -79,6 +79,7 @@ const TABS=[['ko','Кўрик'],['re','Текширув'],['na','Натижал�
 /* ---------- storage: Telegram CloudStorage (syncs phone/PC), else this browser ---------- */
 const TG=window.Telegram&&window.Telegram.WebApp;
 const CS=TG&&TG.initData&&TG.CloudStorage?TG.CloudStorage:null;
+const WORKER='https://amb.anvarjonnevro.workers.dev'; // Cloudflare Worker манзили (расмни ботдан чатга юбориш учун)
 const ALLOWED=[758187133]; // Телеграм ID рўйхати. Бўш бўлса — чекловсиз. Масалан: [123456789]
 const kv=CS?{
   get:k=>new Promise(r=>CS.getItem(k,(e,v)=>r(e?'':v))),
@@ -242,12 +243,23 @@ async function savePng(B,family,w,name){
   try{blob=await toPng(B,family,w);if(!blob)throw new Error('расм яратилмади');url=URL.createObjectURL(blob);file=new File([blob],name,{type:'image/png'})}
   catch(e){modal('<b>Расм яратилмади</b><p class="hint">'+esc(String(e&&e.message||e))+'</p>');return}
   const m=modal(`<b>${esc(name)}</b><img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:8px">
-    <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="pri" id="sh">Улашиш</button><button id="cc">Расмни нусхалаш</button><button id="sv">Файл</button></div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="pri" id="bt">Ботга юбориш</button><button id="sh">Улашиш</button><button id="cc">Расмни нусхалаш</button><button id="sv">Файл</button></div>
     <p class="hint" id="pm">«Улашиш» — телефонда Телеграм/бошқа жойга юбориш. «Расмни нусхалаш» — кейин чатга Ctrl+V (телефонда: майдонни босиб «Қўйиш»). Улар ишламаса «Файл».</p>`);
   const say=t=>{m.querySelector('#pm').textContent=t};
+  m.querySelector('#bt').onclick=async()=>{
+    if(!WORKER){say('Сервер манзили ҳали уланмаган.');return}
+    if(!(TG&&TG.initData)){say('Бу тугма фақат Телеграм ичида ишлайди.');return}
+    say('Юборилмоқда…');
+    try{const fd=new FormData();fd.append('initData',TG.initData);fd.append('name',name.replace(/\.png$/,''));fd.append('image',blob,'k.png');
+      const r=await fetch(WORKER,{method:'POST',body:fd});const j=await r.json();
+      say(j.ok?'Юборилди. Бот чатини очинг, расмни босиб «Форвард» (Forward) қилинг ва бемор чатини танланг.':'Юборилмади: '+(j.e||r.status))}
+    catch(e){say('Юборилмади: сервер билан уланиш йўқ.')}};
   m.querySelector('#sh').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name})}else say('Бу қурилмада «Улашиш» йўқ. «Расмни нусхалаш» ёки «Файл» ни босинг.')}catch(e){if(e&&e.name!=='AbortError')say('Улашиб бўлмади. «Расмни нусхалаш» ни синанг.')}};
   m.querySelector('#cc').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);say('Расм нусхаланди. Энди чатга Ctrl+V (қўйиш) қилинг.')}catch(e){say('Расмни нусхалаб бўлмади. «Улашиш» ёки «Файл» ни синанг.')}};
   m.querySelector('#sv').onclick=()=>{dlLink(name,blob);say('Файл юкланди. Папкада «Юклаб олинганлар» (Downloads) ни қаранг. Чиқмаса, бошқа тугмани синанг.')}}
+function tgShare(text){text=String(text).trim();if(text.length>3800)text=text.slice(0,3800)+'…';
+  const u='https://t.me/share/url?url=%20&text='+encodeURIComponent(text);
+  try{if(TG&&TG.openTelegramLink)TG.openTelegramLink(u);else window.open(u,'_blank')}catch(e){window.open(u,'_blank')}}
 function flash(s){const e=document.getElementById('flash');if(e){e.textContent=s;setTimeout(()=>{if(e.textContent===s)e.textContent=''},3500)}}
 const fname=(p,t)=>(p.raq+' '+(p.fio||'Бемор')+' '+t+'.png').replace(/[\\/:*?"<>|]/g,'');
 
@@ -285,7 +297,7 @@ function render(){
   if(!REF){app.innerHTML='<p class="empty">Юкланмоқда…</p>';return}
   if(!cur){
     const L=V.filter(p=>!q||(p.fio||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.kor||'').localeCompare(a.kor||'')||(b.sn||0)-(a.sn||0));
-    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v5${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
+    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v8${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
       ${bkBanner()}<label class="l" for="q">Беморни топиш</label><input id="q" placeholder="Ф.И.Ш." value="${esc(q)}">
       <div id="lst">${L.map(p=>`<div class="card" data-id="${p.id}"><span class="badge">${p.raq}</span><div class="t"><b>${esc(p.fio)||'Исмсиз бемор'}</b><small>${fmt(p.kor)}${p.dx?' · '+esc(p.dx.slice(0,56)):''}</small></div></div>`).join('')||'<p class="empty">Ҳали кўрик йўқ. «Янги кўрик» ни босинг.</p>'}</div>`;
     bar.innerHTML='<button id="bk1">Нусха олиш</button><button id="rs">Тиклаш</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';
@@ -393,8 +405,9 @@ function pane(p){const el=document.getElementById('pane');
           if(z){a[i].z=z;a[i].n=n.value;persist(p);const t=w.querySelector('[data-f="z"]');if(t)t.value=z}}})})}
   if(tab==='ba'){
     const B=blocksReport(p);
-    el.innerHTML=`<div class="row" style="margin-top:12px"><button class="pri" id="png">Расм (PNG) сақлаш</button><button id="cp">Матнни нусхалаш</button></div><div class="paper">${toHtml(B)}</div>`;
+    el.innerHTML=`<div class="row" style="margin-top:12px"><button class="pri" id="png">Расм (PNG) сақлаш</button><button id="cp">Матнни нусхалаш</button><button id="tgs">Телеграмга юбориш</button></div><div class="paper">${toHtml(B)}</div>`;
     document.getElementById('png').onclick=()=>savePng(B,'Inter, Arial, sans-serif',760,fname(p,'КЎРИК'));
+    document.getElementById('tgs').onclick=()=>tgShare(toText(B));
     document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(toText(B));flash('Нусхаланди')}catch(e){flash('Нусхалаш ишламади')}}}
   if(tab==='yo'){
     const B=blocksYol(p);
@@ -402,11 +415,12 @@ function pane(p){const el=document.getElementById('pane');
       <h2>Тайинланган текширувлардан танланг</h2>
       <div>${p.reja.map((r,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px"><input type="checkbox" style="width:auto" data-r="${i}"${p.ytan.includes(i)?' checked':''}>${esc(r)}</label>`).join('')||'<p class="empty">Аввал «Текширув» саҳифасида рўйхат тузинг.</p>'}</div>
       <label class="l" for="yq">Қўшимча текширув</label><input id="yq" value="${esc(p.yqosh)}">
-      <div class="row" style="margin-top:12px"><button class="pri" id="png">Расм (PNG) сақлаш</button></div>
+      <div class="row" style="margin-top:12px"><button class="pri" id="png">Расм (PNG) сақлаш</button><button id="tgs">Телеграмга юбориш</button></div>
       <div class="paper" id="pp" style="font-family:'Times New Roman',serif;max-width:420px">${toHtml(B)}</div>`;
     el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{p.ycent=+b.dataset.c;persist(p);render()});
     el.querySelectorAll('[data-r]').forEach(b=>b.onchange=()=>{const i=+b.dataset.r;p.ytan=b.checked?[...new Set([...p.ytan,i])]:p.ytan.filter(x=>x!==i);persist(p);document.getElementById('pp').innerHTML=toHtml(blocksYol(p))});
     document.getElementById('yq').oninput=e=>{p.yqosh=e.target.value;persist(p);document.getElementById('pp').innerHTML=toHtml(blocksYol(p))};
+    document.getElementById('tgs').onclick=()=>tgShare(toText(blocksYol(p)));
     document.getElementById('png').onclick=()=>savePng(blocksYol(p),'"Times New Roman", Times, serif',560,fname(p,'ЙЎЛЛАНМА'))}
 }
 

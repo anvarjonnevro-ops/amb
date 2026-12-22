@@ -1,0 +1,404 @@
+<title>Амбулатор кўрик</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+:root{
+  /* Layout: sticky top bar, patient strip, scrolling tab rail, one working pane, bottom action bar */
+  --bg:#f4f6f5; --card:#ffffff; --fg:#17262b; --mut:#5d6f74; --line:#dbe3e1;
+  --acc:#0f6e63; --acc-fg:#ffffff; --acc-soft:#dff0ec; --warn:#b4531a;
+  --f-head:'Manrope','Inter',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1c; --card:#172528; --fg:#e6efed; --mut:#93a8ab; --line:#27393c;
+  --acc:#3cc0ad; --acc-fg:#07201c; --acc-soft:#16363a; --warn:#f0a066; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1c; --card:#172528; --fg:#e6efed; --mut:#93a8ab; --line:#27393c;
+  --acc:#3cc0ad; --acc-fg:#07201c; --acc-soft:#16363a; --warn:#f0a066; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-block:0 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 8px;display:flex;gap:10px;align-items:center}
+h1{font:800 20px var(--f-head);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font:700 15px var(--f-head);margin:18px 0 2px}
+button{font:600 14px var(--f-body);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:9px 13px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+button.sm{padding:6px 10px;font-size:13px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label.l{display:block;font:600 12px var(--f-body);color:var(--mut);margin:12px 0 4px;letter-spacing:.03em}
+input,textarea,select{width:100%;font:15px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.strip .full{grid-column:1/-1}
+.badge{display:inline-block;font:700 13px var(--f-head);background:var(--acc-soft);color:var(--acc);border-radius:8px;padding:4px 9px;white-space:nowrap}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);background:var(--bg);z-index:4}
+nav.tabs button{white-space:nowrap;border-radius:999px;padding:8px 14px}
+nav.tabs button[aria-selected="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+section.pane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.sb{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border-radius:999px;padding:6px 12px;font-size:13px;background:var(--acc-soft);color:var(--acc);border-color:transparent}
+.chip.on{background:var(--acc);color:var(--acc-fg)}
+.item{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.item:first-child{border-top:0}.item .t{flex:1;min-width:0}
+.item small{color:var(--mut);display:block}
+.del{color:var(--warn);background:none;border:0;padding:4px 8px;font-size:18px;line-height:1}
+.drug{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin:10px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lab{display:grid;grid-template-columns:1fr 110px 28px;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.lab small{color:var(--mut);display:block}
+.card{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;cursor:pointer}
+.card .t{flex:1;min-width:0}.card small{color:var(--mut);display:block}
+.paper{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:22px;margin:12px auto 0;max-width:640px;font-size:14px;line-height:1.5}
+.paper p{margin:0}.paper hr{border:0;border-top:2px solid #2e9a50;margin:8px 0}
+.paper .rw{display:flex;justify-content:space-between;gap:10px}
+.paper .kv{display:flex;gap:10px}.paper .kv span:first-child{min-width:110px}
+.hint{color:var(--mut);font-size:13px;margin:8px 0 0}.empty{color:var(--mut);padding:16px 0;text-align:center}
+.note{background:var(--acc-soft);color:var(--fg);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:6;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.bar .wrap{display:flex;gap:8px}.bar button{flex:1}
+@media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:no-preference){section.pane{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}}}
+</style>
+
+<div class="wrap" id="app"></div>
+<div class="bar"><div class="wrap" id="bar"></div></div>
+<datalist id="dl-tab"></datalist><datalist id="dl-inj"></datalist><datalist id="dl-mud"></datalist><datalist id="dl-tpl"></datalist>
+
+<script>
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const DOC={n:'Содиқов Анваржон Абдумуталович',tel:'+998 91 179 23 83',title:'НЕВРОЛОГ',short:'Содиқов Анваржон'};
+const DAVO=['Стационар даво','Амбулатор даво','Уй шароитида даво'];
+const NOW=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>{if(!d)return '';const[a,b,c]=d.split('-');return c+'.'+b+'.'+a};
+let REF=null, V=[], cur=null, tab='ko', q='', dbh=null, mode='ҳисоб';
+const TABS=[['ko','Кўрик'],['re','Текширув'],['na','Натижалар'],['da','Даволаш'],['ba','Баён'],['yo','Йўлланма']];
+
+/* ---------- storage: Telegram CloudStorage (syncs phone/PC), else this browser ---------- */
+const TG=window.Telegram&&window.Telegram.WebApp;
+const CS=TG&&TG.initData&&TG.CloudStorage?TG.CloudStorage:null;
+const ALLOWED=[]; // Телеграм ID рўйхати. Бўш бўлса — чекловсиз. Масалан: [123456789]
+const kv=CS?{
+  get:k=>new Promise(r=>CS.getItem(k,(e,v)=>r(e?'':v))),
+  many:ks=>new Promise(r=>CS.getItems(ks,(e,m)=>r(e?{}:m))),
+  set:(k,v)=>new Promise((res,rej)=>CS.setItem(k,v,(e,ok)=>e||!ok?rej(e||'x'):res())),
+  del:ks=>new Promise(r=>ks.length?CS.removeItems(ks,()=>r()):r()),
+  keys:()=>new Promise(r=>CS.getKeys((e,k)=>r(e?[]:k)))
+}:{
+  get:async k=>{try{return localStorage.getItem('amb.'+k)||''}catch(e){return''}},
+  many:async ks=>{const m={};ks.forEach(k=>{try{m[k]=localStorage.getItem('amb.'+k)||''}catch(e){}});return m},
+  set:async(k,v)=>{localStorage.setItem('amb.'+k,v)},
+  del:async ks=>{ks.forEach(k=>{try{localStorage.removeItem('amb.'+k)}catch(e){}})},
+  keys:async()=>{const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('amb.'))o.push(k.slice(4))}}catch(e){}return o}
+};
+let IDX=[],LB='';
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function enc(o){const j=JSON.stringify(o);
+  try{if(window.CompressionStream){const st=new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'));return 'z:'+b64(new Uint8Array(await new Response(st).arrayBuffer()))}}catch(e){}
+  return 'p:'+j}
+async function dec(t){if(t.startsWith('p:'))return JSON.parse(t.slice(2));
+  const st=new Blob([unb64(t.slice(2))]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
+async function loadAll(){
+  LB=await kv.get('lb');
+  const ks=(await kv.keys()).filter(k=>/^v\.[^.]+\.\d+$/.test(k));KEYN=ks.length;
+  const by={};ks.forEach(k=>{const p=k.split('.');(by[p[1]]=by[p[1]]||[]).push(+p[2])});
+  IDX=Object.keys(by).map(id=>[id,Math.max(...by[id])+1]);
+  const got={};for(let i=0;i<ks.length;i+=40)Object.assign(got,await kv.many(ks.slice(i,i+40)));
+  const out=[];for(const [id,n] of IDX){let t='';for(let i=0;i<n;i++)t+=got['v.'+id+'.'+i]||'';try{out.push(await dec(t))}catch(e){}}
+  return out}
+let KEYN=0;
+const timers={};
+function setStat(s){const e=document.getElementById('stat');if(e)e.textContent=s}
+function persist(v){clearTimeout(timers[v.id]);setStat('…');timers[v.id]=setTimeout(()=>saveVisit(v),700)}
+let chain=Promise.resolve();
+function saveVisit(v){chain=chain.then(async()=>{try{
+  const s=await enc(v),parts=[];for(let i=0;i<s.length;i+=3800)parts.push(s.slice(i,i+3800));
+  const ex=IDX.find(x=>x[0]===v.id),old=ex?ex[1]:0;
+  for(let i=0;i<parts.length;i++)await kv.set('v.'+v.id+'.'+i,parts[i]);
+  if(old>parts.length){const d=[];for(let i=parts.length;i<old;i++)d.push('v.'+v.id+'.'+i);await kv.del(d)}
+  if(ex){KEYN+=parts.length-ex[1];ex[1]=parts.length}else{IDX.push([v.id,parts.length]);KEYN+=parts.length}
+  setStat('Сақланди · жой '+Math.round(KEYN/10.24)+'%')}catch(e){setStat('Сақланмади')}})}
+async function removeVisit(id){V=V.filter(x=>x.id!==id);chain=chain.then(async()=>{
+  const ex=IDX.find(x=>x[0]===id);if(!ex)return;const d=[];for(let i=0;i<ex[1];i++)d.push('v.'+id+'.'+i);
+  await kv.del(d);KEYN-=ex[1];IDX=IDX.filter(x=>x[0]!==id)})}
+
+/* ---------- helpers ---------- */
+function newNo(d){const[y,m]=d.split('-').map(Number),mo=m+'-'+y;
+  const n=Math.max(0,...V.filter(p=>p.mo===mo).map(p=>p.sn||0))+1;return{mo,sn:n,raq:n+ROMAN[m-1]+y}}
+function blank(){const k=NOW(),r=newNo(k);return{id:'v'+Date.now().toString(36),fio:'',tug:'',kor:k,mo:r.mo,sn:r.sn,raq:r.raq,
+  shik:'',anam:'',nev:'',dx:'',reja:[],lab:[],nat:[],davo:DAVO[0],inj:[],tb:[],fiz:[],parhez:'',mashq:'',rejim:'',
+  ycent:0,ytan:[],yqosh:''}}
+const P=()=>V.find(x=>x.id===cur);
+const hasData=p=>p.shik||p.anam||p.nev||p.dx||p.reja.length||p.inj.length||p.tb.length;
+function slot(t){const h=parseInt(String(t).slice(0,2),10);return h<11?'e':h<16?'o':'k'}
+const tabById=id=>REF.tabs.find(x=>x.id===id), injById=id=>REF.inj.find(x=>x.id===id);
+const tabZ=n=>{const t=REF.tabs.find(x=>x.u===n||x.n===n);return t?t.z:null};
+const injZ=n=>{const t=REF.inj.find(x=>x.n===n);return t?t.z:null};
+
+function applyTpl(p,t){
+  p.shik=t.sh;p.anam=t.an;p.nev=t.nv;p.dx=t.dx;p.reja=t.rj.slice();
+  p.tb=t.t.map(u=>{const b=tabById(u.d),o={n:b.u||b.n,z:b.z||'',e:'',o:'',k:'',m:u.m||'',es:u.e||''};
+    u.a.forEach(a=>{o[slot(a)]=a});return o});
+  p.inj=t.i.map(u=>{const b=injById(u.d);return{n:b.n,z:u.z||b.z||'',m:''}});
+}
+
+/* ---------- document blocks -> html / png ---------- */
+const BL='#1d3fa8';
+function blocksReport(p){
+  const B=[],r=(s,b,c)=>[s,!!b,c||''];
+  B.push({k:'p',c:1,runs:[r(DOC.title,1)],size:16},{k:'p',c:1,runs:[r(DOC.n,1)],size:15},{k:'p',c:1,runs:[r('Тел.: '+DOC.tel)],size:14},{k:'hr'});
+  B.push({k:'row',l:[r('Бемор: ',1),r((p.fio||'—')+(p.tug?', '+fmt(p.tug)+' й/т':''))],r:[r('Кўрик санаси: '+fmt(p.kor)+'   № '+p.raq)]});
+  B.push({k:'sp',h:8});
+  const sec=(lab,txt)=>{if(!txt||!txt.trim())return;txt.split('\n').forEach((ln,i)=>B.push({k:'p',runs:i?[r(ln)]:[r(lab+': ',1),r(ln)]}))};
+  const grp=[['Бемор шикояти',p.shik],['Anamnesis morbi',p.anam],['Status neurologicus',p.nev]].filter(x=>x[1]&&x[1].trim());
+  grp.forEach(x=>sec(x[0],x[1]));if(grp.length)B.push({k:'sp',h:10});
+  if(p.reja.length){B.push({k:'p',runs:[r('Тайинланган текширувлар:',1)]});p.reja.forEach(x=>B.push({k:'p',runs:[r(x)]}));B.push({k:'sp',h:10})}
+  if(p.dx.trim()){sec('Diagnosis',p.dx);B.push({k:'sp',h:10})}
+  const has=p.inj.length||p.tb.length||p.fiz.length||p.parhez.trim()||p.mashq.trim()||p.rejim.trim();
+  if(has){B.push({k:'p',runs:[r('Даволаш режаси: ',1),r(p.davo)]});}
+  let n=0;
+  if(p.inj.length||p.tb.length){B.push({k:'p',ind:14,runs:[r('Дорилар:',1)]});
+    p.inj.filter(x=>x.n).forEach(x=>{n++;B.push({k:'p',ind:22,runs:[r(n+'. '+x.n)]});
+      const l=[x.z,x.m].filter(Boolean).join('      ');if(l)B.push({k:'p',ind:36,runs:[r(l)]})});
+    p.tb.filter(x=>x.n).forEach(x=>{n++;B.push({k:'p',ind:22,runs:[r(n+'. '+x.n)]});
+      if(x.z)B.push({k:'p',ind:36,runs:[r(x.z)]});if(x.es)B.push({k:'p',ind:36,runs:[r(x.es)]});
+      const t=[x.e,x.o,x.k].filter(Boolean).join(', ');const l=[t?'Ичиш вақти: '+t:'',x.m].filter(Boolean).join('      ');
+      if(l)B.push({k:'p',ind:36,runs:[r(l)]})})}
+  if(p.fiz.length){B.push({k:'p',ind:14,runs:[r('Физиомуолажалар:',1)]});p.fiz.forEach((x,i)=>B.push({k:'p',ind:22,runs:[r((i+1)+'. '+[x.n,x.s,x.d,x.k].filter(Boolean).join(', '))]}))}
+  if(p.parhez.trim()){B.push({k:'p',ind:14,runs:[r('Пархез:',1)]});p.parhez.split('\n').forEach(x=>B.push({k:'p',ind:22,runs:[r(x)]}))}
+  if(p.mashq.trim()){B.push({k:'p',ind:14,runs:[r('Машқлар:',1)]});p.mashq.split('\n').filter(Boolean).forEach((x,i)=>B.push({k:'p',ind:22,runs:[r((i+1)+'. '+x)]}))}
+  if(p.rejim.trim()){B.push({k:'p',ind:14,runs:[r('Режим:',1)]});p.rejim.split('\n').filter(Boolean).forEach((x,i)=>B.push({k:'p',ind:22,runs:[r((i+1)+'. '+x)]}))}
+  const L=labLines(p);
+  if(L.length){B.push({k:'sp',h:10},{k:'p',runs:[r('Лаборатория натижалари: ',1),r(L.join('; '))]})}
+  p.nat.forEach(x=>{if(x.x||x.t)B.push({k:'p',runs:[r((fmt(x.d)||'')+' '+(x.t||'')+': ',1),r(x.x||'')]})});
+  return B}
+function labLines(p){return p.lab.filter(x=>x.v).map(x=>{const b=x.k?REF.lab.find(y=>y.id===x.k):null;
+  const nm=b?b.n:x.c, un=b?b.b:x.b;return nm+' — '+x.v+(un?' '+un:'')})}
+function blocksYol(p){
+  const c=REF.markaz[p.ycent]||REF.markaz[0],B=[],r=(s,b,col)=>[s,!!b,col||''];
+  const tur=p.ytan.map(i=>p.reja[i]).filter(Boolean).concat(p.yqosh.trim()?[p.yqosh.trim()]:[]);
+  B.push({k:'row',l:[r(c.n,1,BL)],r:[r('Сана: '+fmt(NOW()),1)],size:30});
+  B.push({k:'sp',h:10},{k:'p',c:1,runs:[r('ЙЎЛЛАНМА № '+p.raq,1,BL)],size:19},{k:'sp',h:18});
+  B.push({k:'kv',a:'Бемор:',b:p.fio||'',bold:1},{k:'kv',a:'Туғ. сана:',b:fmt(p.tug),bold:1},{k:'kv',a:'Тел.:',b:'+998 ___ _____ ___ ___',bold:1});
+  B.push({k:'sp',h:16},{k:'p',runs:[r('Текширув тури:',1)]});
+  tur.forEach(x=>x.split('\n').forEach(l=>B.push({k:'p',runs:[r(l)]})));
+  B.push({k:'sp',h:Math.max(30,200-tur.length*22)},{k:'kv',a:'Врач:',b:DOC.short+' ('+c.id+')',bold:1,col:BL},{k:'kv',a:'',b:'(тел.: '+DOC.tel+')',bold:1,col:BL});
+  return B}
+const runHtml=rs=>rs.map(x=>{const s=esc(x[0]);return x[1]||x[2]?`<span style="${x[1]?'font-weight:700;':''}${x[2]?'color:'+x[2]:''}">${s}</span>`:s}).join('');
+function toHtml(B){return B.map(b=>{
+  if(b.k==='hr')return'<hr>';if(b.k==='sp')return`<div style="height:${b.h}px"></div>`;
+  const fs=b.size?`font-size:${b.size}px;`:'';
+  if(b.k==='row')return`<div class="rw" style="${fs}"><span>${runHtml(b.l)}</span><span>${runHtml(b.r)}</span></div>`;
+  if(b.k==='kv')return`<div class="kv" style="font-weight:700;${b.col?'color:'+b.col:''}"><span>${esc(b.a)}</span><span>${esc(b.b)}</span></div>`;
+  return`<p style="${fs}${b.c?'text-align:center;':''}${b.ind?'padding-left:'+b.ind+'px;':''}">${runHtml(b.runs)}</p>`}).join('')}
+function toText(B){return B.map(b=>b.k==='hr'?'':b.k==='sp'?'':b.k==='row'?b.l.map(x=>x[0]).join('')+'   '+b.r.map(x=>x[0]).join(''):b.k==='kv'?b.a+' '+b.b:' '.repeat(Math.round((b.ind||0)/7))+b.runs.map(x=>x[0]).join('')).join('\n')}
+async function toPng(B,family,W){
+  await (document.fonts&&document.fonts.ready);
+  const S=2,pad=48,w=W||760,cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const base=15,lh=1.5,col='#111';let y=pad;const ops=[];
+  const font=(sz,b)=>`${b?'700 ':'400 '}${sz}px ${family}`;
+  function wrap(runs,x0,sz,wd){const lines=[[]];let x=0;
+    runs.forEach(rn=>{String(rn[0]).split(/(\s+)/).forEach(tk=>{if(!tk)return;ctx.font=font(sz,rn[1]);const m=ctx.measureText(tk).width;
+      if(x+m>wd&&/\S/.test(tk)&&x>0){lines.push([]);x=0;if(/^\s+$/.test(tk))return}
+      lines[lines.length-1].push({t:tk,b:rn[1],c:rn[2],x,w:m});x+=m})});return lines}
+  B.forEach(b=>{
+    if(b.k==='sp'){y+=b.h;return}
+    if(b.k==='hr'){ops.push(['hr',y+4]);y+=14;return}
+    const sz=b.size||base,step=sz*lh;
+    if(b.k==='row'){const L=wrap(b.l,0,sz,w-pad*2-170),R=b.r.map(x=>x[0]).join('');ctx.font=font(sz,1);ops.push(['row',y,L,R,sz]);y+=Math.max(L.length,1)*step;return}
+    if(b.k==='kv'){ctx.font=font(sz,1);ops.push(['kv',y,b,sz]);y+=step;return}
+    const ind=b.ind||0,L=wrap(b.runs,ind,sz,w-pad*2-ind);
+    L.forEach(ln=>{ops.push(['ln',y,ln,ind,sz,b.c]);y+=step})});
+  const H=Math.ceil(y+pad);cv.width=w*S;cv.height=H*S;ctx.scale(S,S);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,H);ctx.textBaseline='top';
+  const draw=(ln,x0,yy,sz,center)=>{const tw=ln.length?ln[ln.length-1].x+ln[ln.length-1].w:0;const off=center?(w-pad*2-tw)/2:0;
+    ln.forEach(s=>{ctx.font=font(sz,s.b);ctx.fillStyle=s.c||col;ctx.fillText(s.t,pad+x0+off+s.x,yy)})};
+  ops.forEach(o=>{
+    if(o[0]==='hr'){ctx.fillStyle='#2e9a50';ctx.fillRect(pad,o[1],w-pad*2,2);return}
+    if(o[0]==='row'){draw(o[2][0]||[],0,o[1],o[4]);ctx.font=font(o[4],1);ctx.fillStyle=col;ctx.textAlign='right';ctx.fillText(o[3],w-pad,o[1]);ctx.textAlign='left';return}
+    if(o[0]==='kv'){const b=o[2];ctx.font=font(o[3],1);ctx.fillStyle=b.col||col;ctx.fillText(b.a,pad,o[1]);ctx.fillText(b.b,pad+130,o[1]);return}
+    draw(o[2],o[3],o[1],o[4],o[5])});
+  return new Promise(res=>cv.toBlob(res,'image/png'))}
+async function savePng(B,family,w,name){
+  const blob=await toPng(B,family,w),url=URL.createObjectURL(blob);
+  const m=modal(`<b>${esc(name)}</b><p class="hint">Расмни босиб туринг ва «Сақлаш» ёки «Улашиш» ни танланг (компьютерда: ўнг тугма → Расмни сақлаш).</p><img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:6px;background:#fff"><div class="row" style="margin-top:8px"><button id="sv">Файл сифатида</button></div>`);
+  m.querySelector('#sv').onclick=()=>dlLink(name,blob)}
+function flash(s){const e=document.getElementById('flash');if(e){e.textContent=s;setTimeout(()=>{if(e.textContent===s)e.textContent=''},3500)}}
+const fname=(p,t)=>(p.raq+' '+(p.fio||'Бемор')+' '+t+'.png').replace(/[\\/:*?"<>|]/g,'');
+
+/* ---------- backup ---------- */
+const lastBk=()=>LB||'';
+function bkBanner(){if(!V.length)return'';const l=lastBk();if(l===NOW())return`<div class="note">Бугунги нусха олинган (${fmt(l)}).</div>`;
+  return`<div class="note"><div class="row sb"><span>${l?'Охирги нусха: '+fmt(l)+'. Бугунги нусха олинмаган.':'Ҳали нусха олинмаган.'}</span><button class="pri sm" id="bkb">Нусха олиш</button></div></div>`}
+function toast(s){const a=document.getElementById('app');let n=document.getElementById('toast');if(!n){n=document.createElement('div');n.id='toast';n.className='note';a.prepend(n)}n.textContent=s}
+function modal(html){let m=document.getElementById('modal');if(m)m.remove();m=document.createElement('div');m.id='modal';
+  m.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML=`<div style="background:var(--card);color:var(--fg);border-radius:14px;padding:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto">${html}<div class="row" style="margin-top:12px"><button id="mc" class="pri" style="flex:1">Ёпиш</button></div></div>`;
+  document.body.appendChild(m);document.getElementById('mc').onclick=()=>m.remove();return m}
+function dlLink(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
+async function backup(){
+  const data=JSON.stringify({v:1,saved:new Date().toISOString(),visits:V});
+  const m=modal(`<b>Нусха</b><p class="hint">«Нусхалаш» ни босиб, матнни Телеграмдаги «Сақланган хабарлар» (Saved Messages) га ёки почтангизга ташланг. Кейин «Тиклаш» да шу матнни қўясиз.</p>
+    <textarea id="bt" readonly style="min-height:120px;font-size:12px">${esc(data)}</textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="bc">Нусхалаш</button><button id="bf">Файл сифатида</button></div><div id="bm" class="hint"></div>`);
+  const done=async()=>{LB=NOW();try{await kv.set('lb',LB)}catch(e){}};
+  m.querySelector('#bc').onclick=async()=>{const t=m.querySelector('#bt');try{await navigator.clipboard.writeText(data)}catch(e){t.select();try{document.execCommand('copy')}catch(e2){}}
+    m.querySelector('#bm').textContent='Нусхаланди ('+Math.round(data.length/1024)+' КБ). Энди матнни хавфсиз жойга қўйинг.';done()};
+  m.querySelector('#bf').onclick=()=>{dlLink('Амбулатор нусха '+NOW()+'.json',new Blob([data],{type:'application/json'}));m.querySelector('#bm').textContent='Файл сақланмаса, «Нусхалаш» дан фойдаланинг.';done()}}
+function restoreOpen(){
+  const m=modal(`<b>Тиклаш</b><p class="hint">Нусха матнини қўйинг ёки файлни танланг.</p><textarea id="rt" placeholder="Нусха матни"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="rb">Тиклаш</button><label class="chip" style="cursor:pointer;padding:9px 13px;border-radius:10px">Файл танлаш<input id="rf" type="file" hidden></label></div><div id="rm" class="hint"></div>`);
+  const go=async txt=>{try{const j=JSON.parse(txt);if(!j||!Array.isArray(j.visits))throw 0;let n=0;
+      for(const x of j.visits){if(!x||!x.id)continue;const i=V.findIndex(y=>y.id===x.id);if(i>=0)V[i]=x;else V.push(x);await saveVisit(x);n++}
+      m.remove();render();toast('Тикланди: '+n+' та кўрик.')}catch(e){m.querySelector('#rm').textContent='Бу нусха матни эмас.'}};
+  m.querySelector('#rb').onclick=()=>go(m.querySelector('#rt').value.trim());
+  m.querySelector('#rf').onchange=async e=>{if(e.target.files[0])go(await e.target.files[0].text())}}
+
+/* ---------- views ---------- */
+function render(){
+  const app=document.getElementById('app'),bar=document.getElementById('bar');
+  if(!REF){app.innerHTML='<p class="empty">Юкланмоқда…</p>';return}
+  if(!cur){
+    const L=V.filter(p=>!q||(p.fio||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.kor||'').localeCompare(a.kor||'')||(b.sn||0)-(a.sn||0));
+    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида</span></header>
+      ${bkBanner()}<label class="l" for="q">Беморни топиш</label><input id="q" placeholder="Ф.И.Ш." value="${esc(q)}">
+      <div id="lst">${L.map(p=>`<div class="card" data-id="${p.id}"><span class="badge">${p.raq}</span><div class="t"><b>${esc(p.fio)||'Исмсиз бемор'}</b><small>${fmt(p.kor)}${p.dx?' · '+esc(p.dx.slice(0,56)):''}</small></div></div>`).join('')||'<p class="empty">Ҳали кўрик йўқ. «Янги кўрик» ни босинг.</p>'}</div>`;
+    bar.innerHTML='<button id="bk1">Нусха олиш</button><button id="rs">Тиклаш</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';
+    document.getElementById('bk1').onclick=backup;
+    document.getElementById('rs').onclick=restoreOpen;
+    const bb=document.getElementById('bkb');if(bb)bb.onclick=backup;
+    document.getElementById('nw').onclick=()=>{const p=blank();V.push(p);cur=p.id;tab='ko';persist(p);render()};
+    document.getElementById('q').oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)};
+    app.querySelectorAll('.card').forEach(el=>el.onclick=()=>{cur=el.dataset.id;tab='ko';render()});return}
+  const p=P();if(!p){cur=null;return render()}
+  app.innerHTML=`<header class="top"><button class="sm" id="bk" aria-label="Рўйхатга">←</button><h1>${esc(p.fio)||'Янги бемор'}</h1><span class="badge">${p.raq}</span></header>
+    <div class="strip"><div class="full"><label class="l" for="fio">Бемор Ф.И.Ш.</label><input id="fio" value="${esc(p.fio)}"></div>
+      <div><label class="l" for="tug">Туғилган сана</label><input id="tug" type="date" value="${p.tug}"></div>
+      <div><label class="l" for="kor">Кўрик санаси</label><input id="kor" type="date" value="${p.kor}"></div></div>
+    <nav class="tabs" role="tablist">${TABS.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav>
+    <section class="pane" id="pane"></section>`;
+  document.getElementById('bk').onclick=()=>{cur=null;render()};
+  document.getElementById('fio').oninput=e=>{p.fio=e.target.value;app.querySelector('h1').textContent=p.fio||'Янги бемор';persist(p)};
+  document.getElementById('tug').onchange=e=>{p.tug=e.target.value;persist(p)};
+  document.getElementById('kor').onchange=e=>{p.kor=e.target.value;persist(p);};
+  app.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  bar.innerHTML='<button id="del">Ўчириш</button><span class="badge" id="stat" style="align-self:center"></span><span id="flash" style="align-self:center;font-size:13px;color:var(--mut);flex:2;text-align:center"></span><button class="pri" id="cl">Тайёр</button>';
+  document.getElementById('cl').onclick=()=>{cur=null;render()};
+  let armed=false;const dl=document.getElementById('del');
+  dl.onclick=async()=>{if(!armed){armed=true;dl.textContent='Ростдан?';return}const id=p.id;cur=null;await removeVisit(id);render()};
+  pane(p)}
+
+function drugCard(kind,i,d){const t=kind==='inj';
+  return`<div class="drug" data-k="${kind}" data-i="${i}"><div class="row sb"><label class="l">${i+1}. ${t?'Инъекция':'Дори номи'}</label><button class="del" aria-label="Ўчириш">×</button></div>
+  <input data-f="n" list="${t?'dl-inj':'dl-tab'}" value="${esc(d.n)}" placeholder="Номини танланг ёки ёзинг">
+  <label class="l">Дозировка / қўлланилиши</label><textarea data-f="z" style="min-height:56px">${esc(d.z)}</textarea>
+  ${t?'':`<div class="grid3"><div><label class="l">Эрталаб</label><input data-f="e" type="time" value="${d.e||''}"></div><div><label class="l">Обед</label><input data-f="o" type="time" value="${d.o||''}"></div><div><label class="l">Кечқурун</label><input data-f="k" type="time" value="${d.k||''}"></div></div>
+  <label class="l">Эслатма</label><input data-f="es" value="${esc(d.es||'')}">`}
+  <label class="l">Муддат</label><input data-f="m" list="dl-mud" value="${esc(d.m)}"></div>`}
+
+function pane(p){const el=document.getElementById('pane');
+  const bind=(id,k)=>{document.getElementById(id).oninput=e=>{p[k]=e.target.value;persist(p)}};
+  if(tab==='ko'){
+    el.innerHTML=`<label class="l" for="tp">Шаблон (ташхис бўйича)</label><div class="row"><input id="tp" list="dl-tpl" style="flex:1;min-width:0" placeholder="Масалан: ВСД"><button class="pri" id="tpb">Қўллаш</button></div><div id="tpn"></div>
+      <label class="l" for="shik">Шикояти</label><textarea id="shik">${esc(p.shik)}</textarea>
+      <label class="l" for="anam">Anamnesis morbi</label><textarea id="anam">${esc(p.anam)}</textarea>
+      <div class="row sb" style="margin-top:12px"><label class="l" style="margin:0" for="nev">Status neurologicus</label><span class="row"><button class="sm" id="ns">Қисқа</button><button class="sm" id="nf">Тўлиқ</button></span></div>
+      <textarea id="nev" style="min-height:170px;margin-top:4px">${esc(p.nev)}</textarea>
+      <label class="l" for="dx">Diagnosis</label><textarea id="dx">${esc(p.dx)}</textarea>`;
+    ['shik','anam','nev','dx'].forEach(k=>bind(k,k));
+    document.getElementById('ns').onclick=()=>{p.nev=REF.shab.Q;document.getElementById('nev').value=p.nev;persist(p)};
+    document.getElementById('nf').onclick=()=>{p.nev=REF.shab.T;document.getElementById('nev').value=p.nev;persist(p)};
+    let armed=false;const tb=document.getElementById('tpb'),nt=document.getElementById('tpn');
+    tb.onclick=()=>{const t=REF.tpl.find(x=>x.n===document.getElementById('tp').value.trim());
+      if(!t){nt.innerHTML='<div class="note">Рўйхатдан шаблонни танланг.</div>';return}
+      if(hasData(p)&&!armed){armed=true;tb.textContent='Алмаштирсинми?';nt.innerHTML='<div class="note">Картада маълумот бор. Шаблон шикоят, анамнез, статус, ташхис, текширув, дори ва инъекцияларни алмаштиради. Тасдиқлаш учун яна босинг.</div>';return}
+      applyTpl(p,t);persist(p);render()}}
+  if(tab==='re'){
+    el.innerHTML=`<h2>Тайинланган текширувлар</h2>
+      <div>${p.reja.map((r,i)=>`<div class="item"><span class="t">${esc(r)}</span><button class="del" data-i="${i}" aria-label="Ўчириш">×</button></div>`).join('')||'<p class="empty">Ҳали текширув тайинланмаган.</p>'}</div>
+      <h2>Рўйхатдан қўшиш</h2><div class="chips">${REF.tekshTur.map(x=>`<button class="chip" data-x="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>
+      <label class="l" for="own">Ўзингиз ёзинг (изоҳ билан)</label><div class="row"><input id="own" style="flex:1;min-width:0" placeholder="Масалан: ЭНМГ, қўллар"><button class="pri" id="ad">Қўшиш</button></div>`;
+    el.querySelectorAll('.del').forEach(b=>b.onclick=()=>{p.reja.splice(+b.dataset.i,1);persist(p);render()});
+    el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{p.reja.push(b.dataset.x);persist(p);render()});
+    document.getElementById('ad').onclick=()=>{const v=document.getElementById('own').value.trim();if(v){p.reja.push(v);persist(p);render()}}}
+  if(tab==='na'){
+    const groups=[...new Set(REF.lab.map(x=>x.g))];
+    el.innerHTML=`<h2>1. Лаборатория натижалари</h2>
+      <div class="chips"><button class="chip on" data-g="*">Стандарт таҳлиллар</button>${groups.map(g=>`<button class="chip" data-g="${esc(g)}">+ ${esc(g)}</button>`).join('')}</div>
+      <div id="ll">${p.lab.map((x,i)=>{const b=x.k?REF.lab.find(y=>y.id===x.k):null;return`<div class="lab" data-i="${i}"><div><b>${esc(b?b.n:x.c)}</b><small>${fmt(x.d)} · ${esc((b?b.b:x.b)||'')} ${(b?b.r:x.r)?'('+esc(b?b.r:x.r)+')':''}</small></div><input data-v value="${esc(x.v)}" aria-label="Натижа"><button class="del" aria-label="Ўчириш">×</button></div>`}).join('')||'<p class="empty">Гуруҳни танланг.</p>'}</div>
+      <label class="l">Ўз кўрсаткичингиз</label><div class="row"><input id="cn" style="flex:2;min-width:0" placeholder="Номи"><input id="cb" style="flex:1;min-width:0" placeholder="Бирлиги"><button class="pri" id="ca">Қўшиш</button></div>
+      <h2>2. Ҳозирги ҳолати</h2>
+      <div id="nl">${p.nat.map((x,i)=>`<div class="drug" data-i="${i}"><div class="row sb"><label class="l">Текширув</label><button class="del" aria-label="Ўчириш">×</button></div>
+        <div class="grid3" style="grid-template-columns:1fr 2fr"><input data-f="d" type="date" value="${x.d||''}"><input data-f="t" list="dl-nat" value="${esc(x.t)}" placeholder="ЭЭГ, МРТ…"></div>
+        <label class="l">Хулоса</label><textarea data-f="x" style="min-height:70px">${esc(x.x)}</textarea></div>`).join('')}</div>
+      <datalist id="dl-nat">${REF.tekshTur.map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>
+      <button class="sm" id="an">+ Натижа қўшиш</button>`;
+    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g,list=g==='*'?REF.lab.filter(x=>x.s):REF.lab.filter(x=>x.g===g);
+      list.forEach(x=>{if(!p.lab.some(y=>y.k===x.id&&y.d===NOW()))p.lab.push({d:NOW(),k:x.id,v:''})});persist(p);render()});
+    el.querySelectorAll('.lab').forEach(w=>{const i=+w.dataset.i;w.querySelector('[data-v]').oninput=e=>{p.lab[i].v=e.target.value;persist(p)};
+      w.querySelector('.del').onclick=()=>{p.lab.splice(i,1);persist(p);render()}});
+    document.getElementById('ca').onclick=()=>{const n=document.getElementById('cn').value.trim();if(n){p.lab.push({d:NOW(),c:n,b:document.getElementById('cb').value.trim(),r:'',v:''});persist(p);render()}};
+    document.getElementById('an').onclick=()=>{p.nat.push({d:NOW(),t:'',x:''});persist(p);render()};
+    el.querySelectorAll('#nl .drug').forEach(w=>{const i=+w.dataset.i;w.querySelector('.del').onclick=()=>{p.nat.splice(i,1);persist(p);render()};
+      w.querySelectorAll('[data-f]').forEach(n=>n.oninput=()=>{p.nat[i][n.dataset.f]=n.value;persist(p)})})}
+  if(tab==='da'){
+    el.innerHTML=`<label class="l" for="dt">Даво тури</label><select id="dt">${DAVO.map(x=>`<option${p.davo===x?' selected':''}>${x}</option>`).join('')}</select>
+      <h2>Инъекциялар</h2>${p.inj.map((d,i)=>drugCard('inj',i,d)).join('')}<button class="sm" id="ai">+ Инъекция</button>
+      <h2>Таблеткалар</h2>${p.tb.map((d,i)=>drugCard('tb',i,d)).join('')}<button class="sm" id="at">+ Таблетка</button>
+      <h2>Физиомуолажалар</h2>${p.fiz.map((d,i)=>`<div class="drug" data-k="fiz" data-i="${i}"><div class="row sb"><label class="l">${i+1}. Муолажа</label><button class="del" aria-label="Ўчириш">×</button></div>
+        <input data-f="n" value="${esc(d.n)}"><label class="l">Соҳа</label><input data-f="s" value="${esc(d.s)}"><label class="l">Параметр / дозировка</label><input data-f="d" value="${esc(d.d)}"><label class="l">Кунлари</label><input data-f="k" value="${esc(d.k)}"></div>`).join('')}
+      <label class="l" for="fz">Рўйхатдан танланг</label><select id="fz"><option value="">—</option>${REF.phy.map((x,i)=>`<option value="${i}">${esc(x.n+(x.s?' — '+x.s:''))}</option>`).join('')}</select>
+      <h2>Пархез</h2><label class="l" for="st">Столни танланг (матнга қўшилади)</label><select id="st"><option value="">—</option>${REF.stol.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')}</select>
+      <textarea id="ph" style="margin-top:8px">${esc(p.parhez)}</textarea>
+      <h2>Машқлар</h2><textarea id="ms" placeholder="Ҳар бир машқ янги қаторда">${esc(p.mashq)}</textarea>
+      <h2>Режим</h2><textarea id="rj" placeholder="Ҳар бир қоида янги қаторда">${esc(p.rejim)}</textarea>
+      <datalist id="dl-mud-x"></datalist>`;
+    document.getElementById('dt').onchange=e=>{p.davo=e.target.value;persist(p)};
+    document.getElementById('ai').onclick=()=>{p.inj.push({n:'',z:'',m:''});persist(p);render()};
+    document.getElementById('at').onclick=()=>{p.tb.push({n:'',z:'',e:'',o:'',k:'',m:'',es:''});persist(p);render()};
+    document.getElementById('fz').onchange=e=>{if(e.target.value!==''){p.fiz.push({...REF.phy[+e.target.value]});persist(p);render()}};
+    document.getElementById('st').onchange=e=>{if(e.target.value!==''){const s=REF.stol[+e.target.value];p.parhez=(p.parhez?p.parhez+'\n':'')+s.n+': '+s.t;persist(p);render()}};
+    bind('ph','parhez');bind('ms','mashq');bind('rj','rejim');
+    el.querySelectorAll('.drug').forEach(w=>{const k=w.dataset.k,i=+w.dataset.i,a=p[k];
+      w.querySelector('.del').onclick=()=>{a.splice(i,1);persist(p);render()};
+      w.querySelectorAll('[data-f]').forEach(n=>{
+        n.oninput=()=>{a[i][n.dataset.f]=n.value;persist(p)};
+        if(n.dataset.f==='n'&&k!=='fiz')n.onchange=()=>{const z=k==='inj'?injZ(n.value):tabZ(n.value);
+          if(z){a[i].z=z;a[i].n=n.value;persist(p);const t=w.querySelector('[data-f="z"]');if(t)t.value=z}}})})}
+  if(tab==='ba'){
+    const B=blocksReport(p);
+    el.innerHTML=`<div class="row" style="margin-top:12px"><button class="pri" id="png">Расм (PNG) сақлаш</button><button id="cp">Матнни нусхалаш</button></div><div class="paper">${toHtml(B)}</div>`;
+    document.getElementById('png').onclick=()=>savePng(B,'Inter, Arial, sans-serif',760,fname(p,'КЎРИК'));
+    document.getElementById('cp').onclick=async()=>{try{await navigator.clipboard.writeText(toText(B));flash('Нусхаланди')}catch(e){flash('Нусхалаш ишламади')}}}
+  if(tab==='yo'){
+    const B=blocksYol(p);
+    el.innerHTML=`<h2>Диагностика маркази</h2><div class="chips">${REF.markaz.map((x,i)=>`<button class="chip${i===p.ycent?' on':''}" data-c="${i}">${esc(x.n)}</button>`).join('')}</div>
+      <h2>Тайинланган текширувлардан танланг</h2>
+      <div>${p.reja.map((r,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px"><input type="checkbox" style="width:auto" data-r="${i}"${p.ytan.includes(i)?' checked':''}>${esc(r)}</label>`).join('')||'<p class="empty">Аввал «Текширув» саҳифасида рўйхат тузинг.</p>'}</div>
+      <label class="l" for="yq">Қўшимча текширув</label><input id="yq" value="${esc(p.yqosh)}">
+      <div class="row" style="margin-top:12px"><button class="pri" id="png">Расм (PNG) сақлаш</button></div>
+      <div class="paper" id="pp" style="font-family:'Times New Roman',serif;max-width:420px">${toHtml(B)}</div>`;
+    el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{p.ycent=+b.dataset.c;persist(p);render()});
+    el.querySelectorAll('[data-r]').forEach(b=>b.onchange=()=>{const i=+b.dataset.r;p.ytan=b.checked?[...new Set([...p.ytan,i])]:p.ytan.filter(x=>x!==i);persist(p);document.getElementById('pp').innerHTML=toHtml(blocksYol(p))});
+    document.getElementById('yq').oninput=e=>{p.yqosh=e.target.value;persist(p);document.getElementById('pp').innerHTML=toHtml(blocksYol(p))};
+    document.getElementById('png').onclick=()=>savePng(blocksYol(p),'"Times New Roman", Times, serif',560,fname(p,'ЙЎЛЛАНМА'))}
+}
+
+/* ---------- start ---------- */
+(async()=>{
+  if(TG){try{TG.ready();TG.expand();document.documentElement.dataset.theme=TG.colorScheme==='dark'?'dark':'light'}catch(e){}
+    const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;
+    if(ALLOWED.length&&!(u&&ALLOWED.includes(u.id))){document.getElementById('app').innerHTML='<p class="empty">Бу илова фақат эгаси учун.<br>Сизнинг ID: '+esc(u?u.id:'—')+'</p>';return}}
+  render();
+  try{REF=await (await fetch('ref.json')).json()}catch(e){document.getElementById('app').innerHTML='<p class="empty">Маълумотлар базаси (ref.json) юкланмади.</p>';return}
+  document.getElementById('dl-tab').innerHTML=REF.tabs.map(x=>`<option value="${esc(x.u||x.n)}">`).join('');
+  document.getElementById('dl-inj').innerHTML=REF.inj.map(x=>`<option value="${esc(x.n)}">`).join('');
+  document.getElementById('dl-mud').innerHTML=REF.muddat.map(x=>`<option value="${esc(x)}">`).join('');
+  document.getElementById('dl-tpl').innerHTML=REF.tpl.map(x=>`<option value="${esc(x.n)}">`).join('');
+  V=await loadAll();render();
+  const u=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u&&!ALLOWED.length){const f=document.createElement('p');f.className='hint';f.textContent='Сизнинг Телеграм ID: '+u.id;document.getElementById('app').after(f)}
+})();
+</script>

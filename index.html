@@ -162,7 +162,7 @@ function blocksReport(p){
   let n=0;
   if(p.inj.length||p.tb.length){B.push({k:'p',ind:14,runs:[r('Дорилар:',1)]});
     p.inj.filter(x=>x.n).forEach(x=>{n++;B.push({k:'p',ind:22,runs:[r(n+'. '+x.n)]});
-      const l=[x.z,x.m].filter(Boolean).join('      ');if(l)B.push({k:'p',ind:36,runs:[r(l)]})});
+      const l=[(x.z||'').replace(/\s*\n\s*/g,' ').trim(),x.m].filter(Boolean).join('   ');if(l)B.push({k:'p',ind:36,runs:[r(l)]})});
     p.tb.filter(x=>x.n).forEach(x=>{n++;B.push({k:'p',ind:22,runs:[r(n+'. '+x.n)]});
       if(x.z)B.push({k:'p',ind:36,runs:[r(x.z)]});if(x.es)B.push({k:'p',ind:36,runs:[r(x.es)]});
       const t=[x.e,x.o,x.k].filter(Boolean).join(', ');const l=[t?'Ичиш вақти: '+t:'',x.m].filter(Boolean).join('      ');
@@ -223,9 +223,14 @@ async function toPng(B,family,W){
     draw(o[2],o[3],o[1],o[4],o[5])});
   return new Promise(res=>cv.toBlob(res,'image/png'))}
 async function savePng(B,family,w,name){
-  const blob=await toPng(B,family,w),url=URL.createObjectURL(blob);
-  const m=modal(`<b>${esc(name)}</b><p class="hint">Расмни босиб туринг ва «Сақлаш» ёки «Улашиш» ни танланг (компьютерда: ўнг тугма → Расмни сақлаш).</p><img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:6px;background:#fff"><div class="row" style="margin-top:8px"><button id="sv">Файл сифатида</button></div>`);
-  m.querySelector('#sv').onclick=()=>dlLink(name,blob)}
+  const blob=await toPng(B,family,w),url=URL.createObjectURL(blob),file=new File([blob],name,{type:'image/png'});
+  const m=modal(`<b>${esc(name)}</b><img src="${url}" alt="" style="width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:8px">
+    <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="pri" id="sh">Улашиш</button><button id="cc">Расмни нусхалаш</button><button id="sv">Файл</button></div>
+    <p class="hint" id="pm">«Улашиш» — телефонда Телеграм/бошқа жойга юбориш. «Расмни нусхалаш» — кейин чатга Ctrl+V (телефонда: майдонни босиб «Қўйиш»). Улар ишламаса «Файл».</p>`);
+  const say=t=>{m.querySelector('#pm').textContent=t};
+  m.querySelector('#sh').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name})}else say('Бу қурилмада «Улашиш» йўқ. «Расмни нусхалаш» ёки «Файл» ни босинг.')}catch(e){if(e&&e.name!=='AbortError')say('Улашиб бўлмади. «Расмни нусхалаш» ни синанг.')}};
+  m.querySelector('#cc').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);say('Расм нусхаланди. Энди чатга Ctrl+V (қўйиш) қилинг.')}catch(e){say('Расмни нусхалаб бўлмади. «Улашиш» ёки «Файл» ни синанг.')}};
+  m.querySelector('#sv').onclick=()=>{dlLink(name,blob);say('Файл юкланди. Папкада «Юклаб олинганлар» (Downloads) ни қаранг. Чиқмаса, бошқа тугмани синанг.')}}
 function flash(s){const e=document.getElementById('flash');if(e){e.textContent=s;setTimeout(()=>{if(e.textContent===s)e.textContent=''},3500)}}
 const fname=(p,t)=>(p.raq+' '+(p.fio||'Бемор')+' '+t+'.png').replace(/[\\/:*?"<>|]/g,'');
 
@@ -294,10 +299,11 @@ function render(){
 function drugCard(kind,i,d){const t=kind==='inj';
   return`<div class="drug" data-k="${kind}" data-i="${i}"><div class="row sb"><label class="l">${i+1}. ${t?'Инъекция':'Дори номи'}</label><button class="del" aria-label="Ўчириш">×</button></div>
   <input data-f="n" list="${t?'dl-inj':'dl-tab'}" value="${esc(d.n)}" placeholder="Номини танланг ёки ёзинг">
-  <label class="l">Дозировка / қўлланилиши</label><textarea data-f="z" style="min-height:56px">${esc(d.z)}</textarea>
-  ${t?'':`<div class="grid3"><div><label class="l">Эрталаб</label><input data-f="e" type="time" value="${d.e||''}"></div><div><label class="l">Обед</label><input data-f="o" type="time" value="${d.o||''}"></div><div><label class="l">Кечқурун</label><input data-f="k" type="time" value="${d.k||''}"></div></div>
-  <label class="l">Эслатма</label><input data-f="es" value="${esc(d.es||'')}">`}
-  <label class="l">Муддат</label><input data-f="m" list="dl-mud" value="${esc(d.m)}"></div>`}
+  ${t?`<div style="display:grid;grid-template-columns:3fr 2fr;gap:8px"><div><label class="l">Дозировка</label><textarea data-f="z" style="min-height:44px">${esc(d.z)}</textarea></div><div><label class="l">Муддат</label><input data-f="m" list="dl-mud" value="${esc(d.m)}"></div></div>`
+  :`<label class="l">Дозировка / қўлланилиши</label><textarea data-f="z" style="min-height:56px">${esc(d.z)}</textarea>
+  <div class="grid3"><div><label class="l">Эрталаб</label><input data-f="e" type="time" value="${d.e||''}"></div><div><label class="l">Обед</label><input data-f="o" type="time" value="${d.o||''}"></div><div><label class="l">Кечқурун</label><input data-f="k" type="time" value="${d.k||''}"></div></div>
+  <label class="l">Эслатма</label><input data-f="es" value="${esc(d.es||'')}">
+  <label class="l">Муддат</label><input data-f="m" list="dl-mud" value="${esc(d.m)}">`}</div>`}
 
 function pane(p){const el=document.getElementById('pane');
   const bind=(id,k)=>{document.getElementById(id).oninput=e=>{p[k]=e.target.value;persist(p)}};

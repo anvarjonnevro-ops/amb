@@ -269,7 +269,7 @@ async function drawYol(p){
   const c=REF.markaz[p.ycent]||REF.markaz[0],key=(c.n||'').toLowerCase(),th=THEMES[key]||['#0f6e63','#dff0ec'],AC=th[0],SOFT=th[1];
   try{await Promise.race([Promise.all(['400 15px Inter','500 15px Inter','600 12px Inter','700 15px Inter','800 25px Inter'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   const logo=await logoImg(key);
-  const W=560,pad=36,S=2,F=(w,sz)=>`${w} ${sz}px Inter, Arial, sans-serif`;
+  const W=560,pad=36,S=3,F=(w,sz)=>`${w} ${sz}px Inter, Arial, sans-serif`;
   const tur=[];p.ytan.map(i=>p.reja[i]).filter(Boolean).forEach(x=>tur.push(x));
   String(p.yqosh||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>tur.push(x));
   const sc=document.createElement('canvas').getContext('2d');
@@ -283,7 +283,7 @@ async function drawYol(p){
   const rows=[];for(let i=0;i<n;i+=cols){const r=items.slice(i,i+cols);rows.push({i,h:Math.max(...r.map(x=>x.h))})}
   const listH=rows.reduce((a,r)=>a+r.h,0);
   const LH=60,yRule=34+LH+16,yTitle=yRule+2+26,yCard=yTitle+34+10+26+24,cardH=3*38+12,yHead=yCard+cardH+26,yList=yHead+14+10;
-  const docH=96,H=Math.max(740,Math.ceil(yList+listH+30+docH+8));
+  const docH=96,H=Math.max(792,Math.ceil(yList+listH+30+docH+8));
   const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const x=cv.getContext('2d');x.scale(S,S);x.textBaseline='alphabetic';
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
   const ls=v=>{try{x.letterSpacing=v}catch(e){}};
@@ -334,7 +334,7 @@ async function refreshYol(p){const my=++yolSeq,img=document.getElementById('pp')
 /* ---------- Баён: чиройли бланка (бир неча бет) ---------- */
 async function drawReport(p){
   try{await Promise.race([Promise.all(['400 14px Inter','500 14px Inter','600 12px Inter','700 14px Inter','800 19px Inter'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,1500))])}catch(e){}
-  const W=760,pad=44,S=2,IW=W-2*pad,AC='#17804f',SOFT='#e5f4ec',PH=1100,TOP=194,F=(w,sz)=>`${w} ${sz}px Inter, Arial, sans-serif`;
+  const W=760,pad=44,S=3,IW=W-2*pad,AC='#17804f',SOFT='#e5f4ec',PH=1075,TOP=194,F=(w,sz)=>`${w} ${sz}px Inter, Arial, sans-serif`;
   const mc=document.createElement('canvas').getContext('2d');
   const wrapRuns=(runs,mw,sz)=>{const L=[[]];let x=0;
     runs.forEach(rn=>{String(rn[0]).split(/(\s+)/).forEach(tk=>{if(!tk)return;mc.font=F(rn[1]?700:400,sz);const m=mc.measureText(tk).width;
@@ -347,12 +347,14 @@ async function drawReport(p){
   const lines=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
   const chipAtoms=chips=>{const A=[];let row=[],x=0;const w=c=>{let t=0;c.forEach(r=>{mc.font=F(r[1]?700:400,13.5);t+=mc.measureText(r[0]).width});return t+24};
     const flush=()=>{if(!row.length)return;const R=row.slice();A.push({h:40,draw:(cx,y)=>{let X=pad;R.forEach(c=>{const cw=w(c);cx.fillStyle='#f4f6f9';rr(cx,X,y,cw,32,9);cx.fill();let tx=X+12;c.forEach(r=>{cx.font=F(r[1]?700:400,13.5);cx.fillStyle=r[2]||'#17202a';cx.textAlign='left';cx.fillText(r[0],tx,y+21);tx+=cx.measureText(r[0]).width});X+=cw+8})}});row=[];x=0};
-    chips.forEach(c=>{const cw=w(c);if(x+cw>IW&&row.length)flush();row.push(c);x+=cw+8});flush();return A};
-  const rxAtom=(num,name,det)=>{const nl=wrapRuns([[name,1]],IW-38,15),dl=[];(det||[]).forEach(d=>wrapRuns([[d,0]],IW-38,13.5).forEach(l=>dl.push(l)));
-    const h=9+nl.length*22+dl.length*20+10;
-    return{h,draw:(x,y)=>{x.fillStyle=AC;x.beginPath();x.arc(pad+11.5,y+9+11,11.5,0,7);x.fill();x.fillStyle='#fff';x.font=F(700,11.5);x.textAlign='center';x.fillText(String(num),pad+11.5,y+9+15);
-      x.textAlign='left';let yy=y+9;nl.forEach(l=>{l.forEach(s=>{x.font=F(700,15);x.fillStyle='#17202a';x.fillText(s.t,pad+38+s.x,yy+16)});yy+=22});
-      dl.forEach(l=>{l.forEach(s=>{x.font=F(400,13.5);x.fillStyle='#4b5663';x.fillText(s.t,pad+38+s.x,yy+15)});yy+=20});
+    chips.forEach(c=>{const cw=w(c);
+      if(cw>IW){flush();const L=wrapRuns(c,IW-24,13.5),hh=L.length*20+12;A.push({h:hh+8,draw:(cx,y)=>{cx.fillStyle='#f4f6f9';rr(cx,pad,y,IW,hh,9);cx.fill();L.forEach((ln,k)=>ln.forEach(sg=>{cx.font=F(sg.b?700:400,13.5);cx.fillStyle=sg.c||'#17202a';cx.textAlign='left';cx.fillText(sg.t,pad+12+sg.x,y+6+k*20+14)}))}});return}
+      if(x+cw>IW&&row.length)flush();row.push(c);x+=cw+8});flush();return A};
+  const rxAtom=(num,name,det)=>{const nl=wrapRuns([[name,1]],IW-34,13.5),dl=[];(det||[]).forEach(d=>wrapRuns([[d,0]],IW-34,12.5).forEach(l=>dl.push(l)));
+    const h=6+nl.length*19+dl.length*17+7;
+    return{h,draw:(x,y)=>{x.fillStyle=AC;x.beginPath();x.arc(pad+10,y+6+9.5,10,0,7);x.fill();x.fillStyle='#fff';x.font=F(700,10.5);x.textAlign='center';x.fillText(String(num),pad+10,y+6+13.5);
+      x.textAlign='left';let yy=y+6;nl.forEach(l=>{l.forEach(s=>{x.font=F(700,13.5);x.fillStyle='#17202a';x.fillText(s.t,pad+34+s.x,yy+14)});yy+=19});
+      dl.forEach(l=>{l.forEach(s=>{x.font=F(400,12.5);x.fillStyle='#4b5663';x.fillText(s.t,pad+34+s.x,yy+13)});yy+=17});
       x.strokeStyle='#d5dbe2';x.lineWidth=1;x.setLineDash([4,3]);x.beginPath();x.moveTo(pad,y+h-.5);x.lineTo(W-pad,y+h-.5);x.stroke();x.setLineDash([])}}};
   const R=(s,b,c)=>[s,!!b,c||''];
   // sections
@@ -402,16 +404,23 @@ async function drawReport(p){
     x.fillStyle='#4b5663';x.font=F(400,13.5);x.fillText('тел.: '+DOC.tel,bx,88);
     x.fillStyle=AC;rr(x,pad,114,IW,2,1);x.fill();
     x.fillStyle='#f4f6f9';rr(x,pad,128,IW,56,12);x.fill();
-    const items=[['БЕМОР',p.fio||'—'],['ТУҒ. САНА',fmt(p.tug)||'—'],['КЎРИК САНАСИ',fmt(p.kor)],['№',p.raq||'']];
-    const labW=l=>{x.font=F(600,10);try{x.letterSpacing='1.2px'}catch(e){}const w=x.measureText(l).width;try{x.letterSpacing='0px'}catch(e){}return w};
-    let fs=15;const avail=IW-32-(N>1?60:0);
-    const widths=()=>items.map(it=>{x.font=F(700,it[0]==='БЕМОР'?fs:15);return Math.max(labW(it[0]),x.measureText(it[1]).width)});
-    let ws=widths();while(ws.reduce((a,b)=>a+b,0)+34*3>avail&&fs>10){fs-=.5;ws=widths()}
-    let X=pad+16;items.forEach((it,i)=>{x.textAlign='left';x.fillStyle='#7b8794';x.font=F(600,10);try{x.letterSpacing='1.2px'}catch(e){}x.fillText(it[0],X,128+22);try{x.letterSpacing='0px'}catch(e){}
-      x.fillStyle='#17202a';x.font=F(700,i===0?fs:15);x.fillText(it[1],X,128+43);X+=ws[i]+34});
-    if(N>1){x.textAlign='right';x.fillStyle='#8a94a0';x.font=F(700,12);x.fillText((pi+1)+'-бет',W-pad-16,128+36)}};
+    const rightItems=[['Т/С',fmt(p.tug)||'—'],['КЎРИК САНАСИ',fmt(p.kor)],['№',p.raq||'']];
+    const labW=(l,sz)=>{x.font=F(600,10);try{x.letterSpacing='1.2px'}catch(e){}const w=x.measureText(l).width;try{x.letterSpacing='0px'}catch(e){}return w};
+    const valW=(t,sz)=>{x.font=F(700,sz);return x.measureText(t).width};
+    const cwd=rightItems.map(it=>Math.max(labW(it[0]),valW(it[1],15)));
+    let pgW=0;if(N>1){x.font=F(700,12);pgW=x.measureText((pi+1)+'-бет').width}
+    const rightTotal=cwd.reduce((a,b)=>a+b,0)+26*(rightItems.length-1)+(N>1?pgW+26:0);
+    const rightX0=W-pad-16-rightTotal;
+    // name (left)
+    const nameMax=rightX0-(pad+16)-20;let fs=15;const name=p.fio||'—';x.font=F(700,fs);
+    while(x.measureText(name).width>nameMax&&fs>10.5){fs-=.5;x.font=F(700,fs)}
+    x.textAlign='left';x.fillStyle='#7b8794';x.font=F(600,10);try{x.letterSpacing='1.2px'}catch(e){}x.fillText('БЕМОР',pad+16,128+22);try{x.letterSpacing='0px'}catch(e){}
+    x.fillStyle='#17202a';x.font=F(700,fs);let nm=name;if(x.measureText(nm).width>nameMax){while(nm.length>1&&x.measureText(nm+'…').width>nameMax)nm=nm.slice(0,-1);nm+='…'}x.fillText(nm,pad+16,128+43);
+    let X=rightX0;rightItems.forEach((it,i)=>{x.textAlign='left';x.fillStyle='#7b8794';x.font=F(600,10);try{x.letterSpacing='1.2px'}catch(e){}x.fillText(it[0],X,128+22);try{x.letterSpacing='0px'}catch(e){}
+      x.fillStyle='#17202a';x.font=F(700,15);x.fillText(it[1],X,128+43);X+=cwd[i]+26});
+    if(N>1){x.textAlign='left';x.fillStyle='#8a94a0';x.font=F(700,12);x.fillText((pi+1)+'-бет',X,128+43)}};
   for(let pi=0;pi<N;pi++){const pg=pages[pi],cH=pg.reduce((s,b)=>s+b.h,0);
-    const H=Math.max(single?420:0,Math.ceil(TOP+cH+(N>1?(pi<N-1?34:12)+30:26)+8));
+    const H=PH;
     const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const x=cv.getContext('2d');x.scale(S,S);x.textBaseline='alphabetic';
     x.fillStyle='#fff';x.fillRect(0,0,W,H);hd(x,pi);
     let y=TOP;pg.forEach(b=>{b.draw(x,y);y+=b.h});
@@ -429,7 +438,7 @@ async function sendBot(getBlob,name,btn,msgEl){
     let bl=await getBlob();if(!bl)throw new Error('расм яратилмади');if(!Array.isArray(bl))bl=[bl];
     let ok=true,err='';
     for(let i=0;i<bl.length;i++){
-      const fd=new FormData();fd.append('initData',TG.initData);fd.append('name',name.replace(/\.png$/,'')+(bl.length>1?' '+(i+1)+'-бет':''));fd.append('image',bl[i],'k.png');
+      const fd=new FormData();fd.append('initData',TG.initData);fd.append('name',name.replace(/\.png$/,'')+(bl.length>1?' '+(i+1)+'-бет':''));fd.append('image',bl[i],'k.png');fd.append('as','document');
       const r=await fetch(WORKER,{method:'POST',body:fd});const j=await r.json();
       if(!j.ok){ok=false;err=j.e||r.status;break}}
     say(ok?'Юборилди'+(bl.length>1?' ('+bl.length+' та расм)':'')+'. Бот чатини очинг, расмни босиб «Форвард» қилинг ва бемор чатини танланг.':'Юборилмади: '+err)
@@ -475,7 +484,7 @@ function render(){
   if(!REF){app.innerHTML='<p class="empty">Юкланмоқда…</p>';return}
   if(!cur){
     const L=V.filter(p=>!q||(p.fio||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.kor||'').localeCompare(a.kor||'')||(b.sn||0)-(a.sn||0));
-    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v12${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
+    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v15${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
       ${bkBanner()}<label class="l" for="q">Беморни топиш</label><input id="q" placeholder="Ф.И.Ш." value="${esc(q)}">
       <div id="lst">${L.map(p=>`<div class="card" data-id="${p.id}"><span class="badge">${p.raq}</span><div class="t"><b>${esc(p.fio)||'Исмсиз бемор'}</b><small>${fmt(p.kor)}${p.dx?' · '+esc(p.dx.slice(0,56)):''}</small></div></div>`).join('')||'<p class="empty">Ҳали кўрик йўқ. «Янги кўрик» ни босинг.</p>'}</div>`;
     bar.innerHTML='<button id="bk1">Нусха олиш</button><button id="rs">Тиклаш</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';
@@ -488,14 +497,22 @@ function render(){
   const p=P();if(!p){cur=null;return render()}
   app.innerHTML=`<header class="top"><button class="sm" id="bk" aria-label="Рўйхатга">←</button><h1>${esc(p.fio)||'Янги бемор'}</h1><span class="badge">${p.raq}</span></header>
     <div class="strip"><div class="full"><label class="l" for="fio">Бемор Ф.И.Ш.</label><input id="fio" value="${esc(p.fio)}"></div>
-      <div><label class="l" for="tug">Туғилган сана</label><input id="tug" type="date" value="${p.tug}"></div>
-      <div><label class="l" for="kor">Кўрик санаси</label><input id="kor" type="date" value="${p.kor}"></div></div>
+      <div><label class="l" for="tug">Туғилган сана</label><input id="tug" class="dt" inputmode="numeric" maxlength="10" placeholder="кк.оо.йййй" autocomplete="off" value="${esc(fmt(p.tug))}"></div>
+      <div><label class="l" for="kor">Кўрик санаси</label><input id="kor" class="dt" inputmode="numeric" maxlength="10" placeholder="кк.оо.йййй" autocomplete="off" value="${esc(fmt(p.kor))}"></div></div>
     <nav class="tabs" role="tablist">${TABS.map(t=>`<button role="tab" aria-selected="${tab===t[0]}" data-t="${t[0]}">${t[1]}</button>`).join('')}</nav>
     <section class="pane" id="pane"></section>`;
   document.getElementById('bk').onclick=()=>{cur=null;render()};
   document.getElementById('fio').oninput=e=>{p.fio=e.target.value;app.querySelector('h1').textContent=p.fio||'Янги бемор';persist(p)};
-  document.getElementById('tug').onchange=e=>{p.tug=e.target.value;persist(p)};
-  document.getElementById('kor').onchange=e=>{p.kor=e.target.value;persist(p);};
+  const dateInput=(id,k,p)=>{const el=document.getElementById(id);
+    const iso=v=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(v);if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];const t=new Date(y,mo-1,d);
+      return(t.getFullYear()===y&&t.getMonth()===mo-1&&t.getDate()===d&&y>=1900&&y<=2100)?y+'-'+m[2]+'-'+m[1]:null};
+    el.oninput=()=>{let d=el.value.replace(/\D/g,'').slice(0,8),o=d;if(d.length>4)o=d.slice(0,2)+'.'+d.slice(2,4)+'.'+d.slice(4);else if(d.length>2)o=d.slice(0,2)+'.'+d.slice(2);
+      el.value=o;el.style.borderColor='';
+      if(!o){p[k]='';persist(p);return}
+      const v=iso(o);if(v){p[k]=v;persist(p)}};
+    el.onblur=()=>{if(el.value&&!iso(el.value)){el.style.borderColor='#d33';flash('Сана нотўғри: кк.оо.йййй')}else{el.style.borderColor='';el.value=fmt(p[k])}}};
+  dateInput('tug','tug',p);dateInput('kor','kor',p);
+  
   app.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   bar.innerHTML='<button id="del">Ўчириш</button><span class="badge" id="stat" style="align-self:center"></span><span id="flash" style="align-self:center;font-size:13px;color:var(--mut);flex:2;text-align:center"></span><button class="pri" id="cl">Тайёр</button>';
   document.getElementById('cl').onclick=()=>{flushAll();cur=null;render()};

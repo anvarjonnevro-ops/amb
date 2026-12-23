@@ -5,39 +5,51 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap">
 <style>
 :root{
-  /* Layout: sticky top bar, patient strip, scrolling tab rail, one working pane, bottom action bar */
-  --bg:#f4f6f5; --card:#ffffff; --fg:#17262b; --mut:#5d6f74; --line:#dbe3e1;
-  --acc:#0f6e63; --acc-fg:#ffffff; --acc-soft:#dff0ec; --warn:#b4531a;
+  --bg:#f2f7f9; --card:#ffffff; --fg:#12313a; --mut:#4f6a72; --line:#c9dce2;
+  --acc:#0e7c86; --acc-fg:#ffffff; --acc-soft:#e3f2f4; --warn:#b4531a;
+  --bd:#9cc3cc; --btn:#0b5e66; --ban1:#0b3a44; --ban2:#0e7c86;
   --f-head:'Manrope','Inter',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1a1c; --card:#172528; --fg:#e6efed; --mut:#93a8ab; --line:#27393c;
-  --acc:#3cc0ad; --acc-fg:#07201c; --acc-soft:#16363a; --warn:#f0a066; color-scheme:dark}}
+  --bg:#0c1a1f; --card:#13262c; --fg:#e6f1f3; --mut:#9fb8bd; --line:#27434a;
+  --acc:#4cc4cf; --acc-fg:#062126; --acc-soft:#173a40; --warn:#f0a066; --bd:#2f5a63; --btn:#9fe0e6; --ban1:#062a32; --ban2:#0b5e66; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f1a1c; --card:#172528; --fg:#e6efed; --mut:#93a8ab; --line:#27393c;
-  --acc:#3cc0ad; --acc-fg:#07201c; --acc-soft:#16363a; --warn:#f0a066; color-scheme:dark}
+  --bg:#0c1a1f; --card:#13262c; --fg:#e6f1f3; --mut:#9fb8bd; --line:#27434a;
+  --acc:#4cc4cf; --acc-fg:#062126; --acc-soft:#173a40; --warn:#f0a066; --bd:#2f5a63; --btn:#9fe0e6; --ban1:#062a32; --ban2:#0b5e66; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45;
   padding-block:0 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:760px;margin:0 auto}
 @media (min-width:1000px){.wrap{max-width:1000px}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 8px;display:flex;gap:10px;align-items:center}
-h1{font:800 20px var(--f-head);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top{position:relative;overflow:hidden;margin-top:max(10px,env(safe-area-inset-top,0px));border-radius:14px;background:linear-gradient(100deg,var(--ban1),var(--ban2));color:#fff;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:72px}
+header.top::after{content:"";position:absolute;right:0;top:0;bottom:0;width:min(620px,75%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 88' fill='none' stroke='%239FE0E6' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 70L90 40 160 62 230 24 300 52 380 18 450 50 530 30 600 60' opacity='.55'/%3E%3Cpath d='M90 40L120 8M160 62L200 86M230 24L260 4M300 52L330 84M380 18L420 2M450 50L480 82M530 30L560 6' opacity='.4'/%3E%3Cg fill='%239FE0E6' stroke='none'%3E%3Ccircle cx='20' cy='70' r='5'/%3E%3Ccircle cx='90' cy='40' r='7'/%3E%3Ccircle cx='160' cy='62' r='5'/%3E%3Ccircle cx='230' cy='24' r='9'/%3E%3Ccircle cx='300' cy='52' r='6'/%3E%3Ccircle cx='380' cy='18' r='8'/%3E%3Ccircle cx='450' cy='50' r='5'/%3E%3Ccircle cx='530' cy='30' r='7'/%3E%3Ccircle cx='600' cy='60' r='5'/%3E%3C/g%3E%3C/svg%3E") right center/auto 100% no-repeat;opacity:.85;pointer-events:none}
+header.top>*{position:relative;z-index:1}
+header.top .no{padding-right:14px;border-right:1px solid rgba(159,224,230,.55);flex-shrink:0}
+header.top small{display:block;font:600 11px var(--f-head);letter-spacing:.08em;color:#bfebef}
+header.top .no b{font:800 19px var(--f-head);display:block;line-height:1.15}
+header.top .nm{min-width:0;flex:1}
+header.top .badge{background:rgba(255,255,255,.16);color:#fff}
+header.top button.sm{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+h1{font:800 22px var(--f-head);margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top h1{color:#fff;flex:0 1 auto}
 h2{font:700 15px var(--f-head);margin:18px 0 2px}
-button{font:600 14px var(--f-body);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:9px 13px;cursor:pointer}
+button{font:700 14px var(--f-body);border:1px solid var(--bd);background:var(--card);color:var(--btn);border-radius:10px;padding:9px 13px;cursor:pointer}
 button.pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
 button.sm{padding:6px 10px;font-size:13px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-label.l{display:block;font:600 12px var(--f-body);color:var(--mut);margin:12px 0 4px;letter-spacing:.03em}
+label.l{display:block;font:700 12.5px var(--f-body);color:var(--fg);margin:12px 0 4px;letter-spacing:.03em}
 input,textarea,select{width:100%;font:15px var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea{min-height:92px;resize:vertical}
 .strip{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.strip .full{grid-column:1/-1}
 .badge{display:inline-block;font:700 13px var(--f-head);background:var(--acc-soft);color:var(--acc);border-radius:8px;padding:4px 9px;white-space:nowrap}
-nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);background:var(--bg);z-index:4}
-nav.tabs button{white-space:nowrap;border-radius:999px;padding:8px 14px}
-nav.tabs button[aria-selected="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
-section.pane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px 16px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px 0 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:4;border-bottom:2px solid var(--line);margin-top:6px}
+nav.tabs button{white-space:nowrap;border-radius:10px 10px 0 0;border:2px solid transparent;border-bottom:0;background:transparent;color:var(--mut);font-weight:600;padding:10px 15px}
+nav.tabs button[aria-selected="true"]{background:var(--card);color:var(--acc);border-color:var(--line);font-weight:800;margin-bottom:-2px;padding-bottom:12px}
+nav.tabs button[data-t="ba"],nav.tabs button[data-t="yo"]{border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--btn);margin:0 0 6px;padding:8px 13px}
+nav.tabs button[data-t="ba"]{margin-left:auto}
+nav.tabs button[data-t="ba"][aria-selected="true"],nav.tabs button[data-t="yo"][aria-selected="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);padding:8px 13px;margin-bottom:6px}
+section.pane{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:4px 14px 16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.sb{justify-content:space-between}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{border-radius:999px;padding:6px 12px;font-size:13px;background:var(--acc-soft);color:var(--acc);border-color:transparent}
@@ -60,6 +72,22 @@ section.pane{background:var(--card);border:1px solid var(--line);border-radius:1
 .note{background:var(--acc-soft);color:var(--fg);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:13px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:6;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
 .bar .wrap{display:flex;gap:8px}.bar button{flex:1}
+@media (max-width:600px){
+  header.top{padding:12px;gap:10px;min-height:64px}
+  header.top::after{opacity:.4}
+  header.top .nm small{display:none}
+  header.top .no b{font-size:16px}
+  header.top h1{font-size:18px;white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .x{display:none}
+  nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;border-bottom:0;gap:4px}
+  nav.tabs button{padding:9px 2px;font-size:13px;text-align:center}
+  nav.tabs button[aria-selected="true"]{border-radius:10px;border:1px solid var(--acc);margin-bottom:0;padding-bottom:9px}
+  nav.tabs button[data-t="ba"],nav.tabs button[data-t="yo"]{margin:2px 0 6px;padding:9px 4px;grid-row:2}
+  nav.tabs button[data-t="ba"]{grid-column:1/3;margin-left:0}
+  nav.tabs button[data-t="yo"]{grid-column:3/5}
+  nav.tabs button[data-t="ba"][aria-selected="true"],nav.tabs button[data-t="yo"][aria-selected="true"]{padding:9px 4px;margin-bottom:6px}
+  section.pane{border-top:1px solid var(--line);border-radius:14px}
+}
 @media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:no-preference){section.pane{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}}}
 </style>
@@ -76,7 +104,7 @@ const NOW=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=d=>{if(!d)return '';const[a,b,c]=d.split('-');return c+'.'+b+'.'+a};
 let REF=null, V=[], cur=null, tab='ko', q='', dbh=null, mode='ҳисоб';
-const TABS=[['ko','Кўрик'],['re','Текширув'],['na','Натижалар'],['da','Даволаш'],['ba','Баён'],['yo','Йўлланма']];
+const TABS=[['ko','Кўрик'],['re','Текширув<span class="x"> режаси</span>'],['na','Натижалар'],['da','Даволаш<span class="x"> режаси</span>'],['ba','Кўрик баёни'],['yo','Йўлланма']];
 
 /* ---------- storage: Telegram CloudStorage (syncs phone/PC), else this browser ---------- */
 const TG=window.Telegram&&window.Telegram.WebApp;
@@ -532,7 +560,7 @@ function render(){
   if(!REF){app.innerHTML='<p class="empty">Юкланмоқда…</p>';return}
   if(!cur){
     const L=V.filter(p=>!q||(p.fio||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.kor||'').localeCompare(a.kor||'')||(b.sn||0)-(a.sn||0));
-    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v21${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
+    app.innerHTML=`<header class="top"><div class="nm"><small>АМБУЛАТОР КЎРИК 2026</small><h1>Беморлар рўйхати</h1></div><span class="badge" id="stat">Телеграм булутида · v22${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
       ${bkBanner()}<label class="l" for="q">Беморни топиш</label><input id="q" placeholder="Ф.И.Ш." value="${esc(q)}">
       <div id="lst">${L.map(p=>`<div class="card" data-id="${p.id}"><span class="badge">${p.raq}</span><div class="t"><b>${esc(p.fio)||'Исмсиз бемор'}</b><small>${fmt(p.kor)}${p.dx?' · '+esc(p.dx.slice(0,56)):''}</small></div></div>`).join('')||'<p class="empty">Ҳали кўрик йўқ. «Янги кўрик» ни босинг.</p>'}</div>`;
     bar.innerHTML='<button id="bk1">Нусха</button><button id="rs">Акцессдан юклаш</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';
@@ -543,7 +571,7 @@ function render(){
     document.getElementById('q').oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)};
     app.querySelectorAll('.card').forEach(el=>el.onclick=()=>{cur=el.dataset.id;tab='ko';render()});return}
   const p=P();if(!p){cur=null;return render()}
-  app.innerHTML=`<header class="top"><button class="sm" id="bk" aria-label="Рўйхатга">←</button><h1>${esc(p.fio)||'Янги бемор'}</h1><span class="badge">${p.raq}</span></header>
+  app.innerHTML=`<header class="top"><button class="sm" id="bk" aria-label="Рўйхатга">←</button><div class="no"><small>Кўрик №</small><b>${p.raq}</b></div><div class="nm"><small>АМБУЛАТОР КЎРИК 2026</small><h1>${esc(p.fio)||'Янги бемор'}</h1></div></header>
     <div class="strip"><div class="full"><label class="l" for="fio">Бемор Ф.И.Ш.</label><input id="fio" value="${esc(p.fio)}"></div>
       <div><label class="l" for="tug">Туғилган сана</label><input id="tug" class="dt" inputmode="numeric" maxlength="10" placeholder="кк.оо.йййй" autocomplete="off" value="${esc(fmt(p.tug))}"></div>
       <div><label class="l" for="kor">Кўрик санаси</label><input id="kor" class="dt" inputmode="numeric" maxlength="10" placeholder="кк.оо.йййй" autocomplete="off" value="${esc(fmt(p.kor))}"></div></div>

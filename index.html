@@ -465,8 +465,15 @@ async function backup(){
   const data=JSON.stringify({v:1,saved:new Date().toISOString(),visits:V});
   const m=modal(`<b>Нусха</b><p class="hint">«Нусхалаш» ни босиб, матнни Телеграмдаги «Сақланган хабарлар» (Saved Messages) га ёки почтангизга ташланг. Кейин «Тиклаш» да шу матнни қўясиз.</p>
     <textarea id="bt" readonly style="min-height:120px;font-size:12px">${esc(data)}</textarea>
-    <div class="row" style="margin-top:8px"><button class="pri" id="bc">Нусхалаш</button><button id="bf">Файл сифатида</button></div><div id="bm" class="hint"></div>`);
+    <div class="row" style="margin-top:8px"><button class="pri" id="bs">Ботга юбориш</button><button id="bc">Нусхалаш</button><button id="bf">Файл</button></div><div id="bm" class="hint"></div>`);
   const done=async()=>{LB=NOW();try{await kv.set('lb',LB)}catch(e){}};
+  m.querySelector('#bs').onclick=async e=>{const b=e.currentTarget,msg=m.querySelector('#bm');
+    if(!(TG&&TG.initData)){msg.textContent='Бу тугма фақат Телеграм ичида ишлайди.';return}
+    b.disabled=true;msg.textContent='Юборилмоқда…';
+    try{const fd=new FormData();fd.append('initData',TG.initData);fd.append('name','Амбулатор нусха '+NOW()+'.json');fd.append('as','file');fd.append('image',new Blob([data],{type:'application/json'}),'n.json');
+      const r=await fetch(WORKER,{method:'POST',body:fd}),j=await r.json();
+      if(j.ok){msg.textContent='Юборилди. Бот чатини очинг: файл шу ерда. ПК да ўнг тугма → «Сохранить как…».';done()}else msg.textContent='Юборилмади: '+(j.e||r.status)}catch(x){msg.textContent='Юборилмади: '+String(x&&x.message||x)}
+    b.disabled=false};
   m.querySelector('#bc').onclick=async()=>{const t=m.querySelector('#bt');try{await navigator.clipboard.writeText(data)}catch(e){t.select();try{document.execCommand('copy')}catch(e2){}}
     m.querySelector('#bm').textContent='Нусхаланди ('+Math.round(data.length/1024)+' КБ). Энди матнни хавфсиз жойга қўйинг.';done()};
   m.querySelector('#bf').onclick=()=>{dlLink('Амбулатор нусха '+NOW()+'.json',new Blob([data],{type:'application/json'}));m.querySelector('#bm').textContent='Файл сақланмаса, «Нусхалаш» дан фойдаланинг.';done()}}
@@ -591,7 +598,7 @@ function render(){
   if(!cur&&SH){renderSh(app,bar);return}
   if(!cur){
     const L=V.filter(p=>!q||(p.fio||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.kor||'').localeCompare(a.kor||'')||(b.sn||0)-(a.sn||0));
-    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v17${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
+    app.innerHTML=`<header class="top"><h1>Амбулатор кўрик</h1><span class="badge" id="stat">Телеграм булутида · v18${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
       ${bkBanner()}<label class="l" for="q">Беморни топиш</label><input id="q" placeholder="Ф.И.Ш." value="${esc(q)}">
       <div id="lst">${L.map(p=>`<div class="card" data-id="${p.id}"><span class="badge">${p.raq}</span><div class="t"><b>${esc(p.fio)||'Исмсиз бемор'}</b><small>${fmt(p.kor)}${p.dx?' · '+esc(p.dx.slice(0,56)):''}</small></div></div>`).join('')||'<p class="empty">Ҳали кўрик йўқ. «Янги кўрик» ни босинг.</p>'}</div>`;
     bar.innerHTML='<button id="bk1">Нусха</button><button id="rs">Тиклаш</button><button id="shx">Шаблонлар</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';

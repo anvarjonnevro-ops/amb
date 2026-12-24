@@ -482,7 +482,7 @@ const fname=(p,t)=>(p.raq+' '+(p.fio||'Бемор')+' '+t+'.png').replace(/[\\/:
 /* ---------- backup ---------- */
 const lastBk=()=>LB||'';
 function bkBanner(){if(!V.length)return'';const l=lastBk();if(l===NOW())return`<div class="note">Бугунги нусха олинган (${fmt(l)}).</div>`;
-  return`<div class="note"><div class="row sb"><span>${l?'Охирги нусха: '+fmt(l)+'. Бугунги нусха олинмаган.':'Ҳали нусха олинмаган.'}</span><button class="pri sm" id="bkb">Импорт</button></div></div>`}
+  return`<div class="note"><div class="row sb"><span>${l?'Охирги нусха: '+fmt(l)+'. Бугунги нусха олинмаган.':'Ҳали нусха олинмаган.'}</span><button class="pri sm" id="bkb">Экспорт</button></div></div>`}
 function toast(s){const a=document.getElementById('app');let n=document.getElementById('toast');if(!n){n=document.createElement('div');n.id='toast';n.className='note';a.prepend(n)}n.textContent=s}
 function modal(html){let m=document.getElementById('modal');if(m)m.remove();m=document.createElement('div');m.id='modal';
   m.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -556,10 +556,10 @@ function render(){
   if(!REF){app.innerHTML='<p class="empty">Юкланмоқда…</p>';return}
   if(!cur){
     const L=V.filter(p=>!q||(p.fio||'').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.kor||'').localeCompare(a.kor||'')||(b.sn||0)-(a.sn||0));
-    app.innerHTML=`<header class="top"><div class="nm"><small>АМБУЛАТОР КЎРИК 2026</small><h1>Беморлар рўйхати</h1></div><span class="badge" id="stat">Телеграм булутида · v24${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
+    app.innerHTML=`<header class="top"><div class="nm"><small>АМБУЛАТОР КЎРИК 2026</small><h1>Беморлар рўйхати</h1></div><span class="badge" id="stat">Телеграм булутида · v25${LOADERR?' · хато: '+esc(LOADERR):''}</span></header>
       ${bkBanner()}<label class="l" for="q">Беморни топиш</label><input id="q" placeholder="Ф.И.Ш." value="${esc(q)}">
       <div id="lst">${L.map(p=>`<div class="card" data-id="${p.id}"><span class="badge">${p.raq}</span><div class="t"><b>${esc(p.fio)||'Исмсиз бемор'}</b><small>${fmt(p.kor)}${p.dx?' · '+esc(p.dx.slice(0,56)):''}</small></div></div>`).join('')||'<p class="empty">Ҳали кўрик йўқ. «Янги кўрик» ни босинг.</p>'}</div>`;
-    bar.innerHTML='<button id="bk1">Импорт</button><button id="rs">Экспорт</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';
+    bar.innerHTML='<button id="bk1">Экспорт</button><button id="rs">Импорт</button><button class="pri" id="nw">Янги кўрик</button><span id="flash" style="display:none"></span>';
     document.getElementById('bk1').onclick=backup;
     document.getElementById('rs').onclick=restoreOpen;
     const bb=document.getElementById('bkb');if(bb)bb.onclick=backup;
